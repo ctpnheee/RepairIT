@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Couverture de code (générée par la CI / en local)
+TestResults/
+CoverageReport/

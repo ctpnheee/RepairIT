@@ -1,0 +1,94 @@
+# Intégration continue RepairIT : restauration, compilation, tests et couverture de code.
+# Aucun déploiement (CD) : ce workflow ne fait que vérifier le code à chaque commit.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # pour publier le résumé de couverture en commentaire de PR
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  COVERAGE_MIN: 50 # couverture minimale exigée (en %)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Installation du SDK .NET (version fixée par global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restauration des outils .NET
+        run: dotnet tool restore
+
+      - name: Restauration des dépendances
+        run: dotnet restore RepairIT.sln
+
+      - name: Compilation
+        run: dotnet build RepairIT.sln --no-restore --configuration Release
+
+      - name: Exécution des tests avec collecte de couverture
+        run: >
+          dotnet test RepairIT.sln --no-build --configuration Release
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+          --logger "trx;LogFilePrefix=resultats"
+
+      - name: Génération du rapport de couverture
+        id: rapport
+        run: |
+          if ! ls TestResults/*/coverage.cobertura.xml >/dev/null 2>&1; then
+            echo "Aucun test exécuté : pas de rapport de couverture." >> "$GITHUB_STEP_SUMMARY"
+            echo "disponible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Seul le code des services est mesuré : le front Blazor, les projets de tests,
+          # le code généré (OpenAPI, migrations EF Core) et Program.cs sont exclus.
+          dotnet reportgenerator \
+            -reports:"TestResults/*/coverage.cobertura.xml" \
+            -targetdir:"CoverageReport" \
+            -reporttypes:"Html;MarkdownSummaryGithub;JsonSummary" \
+            -assemblyfilters:"-RepairIT.Client;-*.Tests" \
+            -classfilters:"-Microsoft.*;-System.*" \
+            -filefilters:"-**/Migrations/**;-**/Program.cs;-**/obj/**"
+          cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          echo "disponible=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publication du rapport HTML
+        if: steps.rapport.outputs.disponible == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: CoverageReport
+
+      - name: Commentaire de couverture sur la Pull Request
+        if: github.event_name == 'pull_request' && steps.rapport.outputs.disponible == 'true'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: couverture
+          path: CoverageReport/SummaryGithub.md
+
+      - name: Vérification de la couverture minimale
+        if: steps.rapport.outputs.disponible == 'true'
+        run: |
+          couverture=$(jq '.summary.linecoverage // empty' CoverageReport/Summary.json)
+          if [ -z "$couverture" ]; then
+            echo "::notice::Aucune ligne de code à mesurer pour l'instant."
+            exit 0
+          fi
+          echo "Couverture des lignes : ${couverture} % (minimum ${COVERAGE_MIN} %)"
+          if awk "BEGIN { exit !(${couverture} < ${COVERAGE_MIN}) }"; then
+            echo "::error::Couverture insuffisante : ${couverture} % < ${COVERAGE_MIN} %"
+            exit 1
+          fi
