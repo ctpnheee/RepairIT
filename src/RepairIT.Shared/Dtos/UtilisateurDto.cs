@@ -2,9 +2,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Dtos;
 
-/// <summary>
-/// Utilisateur renvoyé par l'API.
-/// </summary>
+// Ce que l'API renvoie quand on demande un utilisateur.
 public record UtilisateurDto(
     int Id,
     string UserKeycloak,

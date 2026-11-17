@@ -2,22 +2,15 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Models;
 
-/// <summary>
-/// Utilisateur de l'application (gestionnaire ou administrateur).
-/// Aucun mot de passe n'est stocké : l'authentification sera gérée par Keycloak.
-/// </summary>
+// Un gestionnaire ou un administrateur de la boutique.
+// On ne garde pas de mot de passe ici : c'est Keycloak qui s'en occupera.
 public class Utilisateur
 {
-    /// <summary>
-    /// Valeur utilisée tant que l'utilisateur n'est pas relié à un compte Keycloak.
-    /// </summary>
+    // Tant que Keycloak n'est pas branché, on met cette valeur par défaut.
     public const string KeycloakNonAssigne = "non-assigne";
 
     public int Id { get; set; }
 
-    /// <summary>
-    /// Identifiant du compte Keycloak associé.
-    /// </summary>
     public string UserKeycloak { get; set; } = KeycloakNonAssigne;
 
     public string Nom { get; set; } = "";
@@ -28,9 +21,7 @@ public class Utilisateur
 
     public Role Role { get; set; } = Role.Gestionnaire;
 
-    /// <summary>
-    /// Un utilisateur désactivé ne peut plus se connecter.
-    /// </summary>
+    // Si l'admin le désactive, il ne peut plus se connecter.
     public bool EstActif { get; set; } = true;
 
     public DateTime DateCreation { get; set; } = DateTime.Now;

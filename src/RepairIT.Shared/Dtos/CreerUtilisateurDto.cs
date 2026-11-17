@@ -3,10 +3,8 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Dtos;
 
-/// <summary>
-/// Données envoyées pour créer un utilisateur.
-/// Pas de mot de passe : il sera géré par Keycloak.
-/// </summary>
+// Ce qu'on reçoit pour créer un utilisateur.
+// Pas de mot de passe ici, Keycloak s'en chargera plus tard.
 public record CreerUtilisateurDto
 {
     [Required(ErrorMessage = "Le nom est obligatoire.")]

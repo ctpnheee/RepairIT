@@ -2,9 +2,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Dtos;
 
-/// <summary>
-/// Ordinateur renvoyé par l'API.
-/// </summary>
+// Ce que l'API renvoie quand on demande un ordinateur.
 public record OrdinateurDto(
     int Id,
     string Nom,

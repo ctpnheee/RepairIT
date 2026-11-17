@@ -1,14 +1,32 @@
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using RepairIT.CatalogService.Data;
+using RepairIT.CatalogService.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// Les enums (SSD, Neuf...) sont envoyés et reçus en texte dans le JSON
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
+
+// La chaîne de connexion SQLite se trouve dans appsettings.json
+builder.Services.AddDbContext<CatalogDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("CatalogDb")));
+
+builder.Services.AddScoped<IOrdinateurService, OrdinateurService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Au lancement, on crée la base si elle n'existe pas encore (grâce aux migrations),
+// puis on la remplit avec quelques ordinateurs si elle est vide.
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+    context.Database.Migrate();
+    CatalogInitializer.Initialiser(context);
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

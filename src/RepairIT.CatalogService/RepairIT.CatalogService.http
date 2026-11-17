@@ -1,3 +1,46 @@
 @HostAddress = http://localhost:5101
 
-### Les requêtes de test seront ajoutées avec les contrôleurs
+### Lister les ordinateurs
+GET {{HostAddress}}/api/ordinateurs
+
+### Un ordinateur par id
+GET {{HostAddress}}/api/ordinateurs/1
+
+### Ajouter un ordinateur
+POST {{HostAddress}}/api/ordinateurs
+Content-Type: application/json
+
+{
+  "nom": "PC Test",
+  "marque": "Asus",
+  "modele": "Vivobook 15",
+  "numeroSerie": "AS-VB15-011",
+  "processeur": "AMD Ryzen 7 7730U",
+  "ram": 16,
+  "stockageGo": 512,
+  "typeStockage": "SSD",
+  "prix": 699.99,
+  "quantiteEnStock": 2,
+  "etat": "Neuf"
+}
+
+### Modifier un ordinateur
+PUT {{HostAddress}}/api/ordinateurs/1
+Content-Type: application/json
+
+{
+  "nom": "PC Bureau Pro",
+  "marque": "Dell",
+  "modele": "OptiPlex 7010",
+  "numeroSerie": "DL-7010-001",
+  "processeur": "Intel Core i5-13500",
+  "ram": 32,
+  "stockageGo": 512,
+  "typeStockage": "SSD",
+  "prix": 899.99,
+  "quantiteEnStock": 8,
+  "etat": "Neuf"
+}
+
+### Supprimer un ordinateur
+DELETE {{HostAddress}}/api/ordinateurs/1

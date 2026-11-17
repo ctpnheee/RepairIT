@@ -1,8 +1,6 @@
 namespace RepairIT.Shared.Enums;
 
-/// <summary>
-/// Type de disque de stockage d'un ordinateur.
-/// </summary>
+// Le type de disque dur de la machine.
 public enum TypeStockage
 {
     HDD,

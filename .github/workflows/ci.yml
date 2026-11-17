@@ -1,5 +1,5 @@
-# Intégration continue RepairIT : restauration, compilation, tests et couverture de code.
-# Aucun déploiement (CD) : ce workflow ne fait que vérifier le code à chaque commit.
+# CI du projet : à chaque push, on compile, on lance les tests et on calcule la couverture.
+# Pas de déploiement ici, on vérifie juste que tout marche.
 name: CI
 
 on:
@@ -53,8 +53,8 @@ jobs:
             echo "disponible=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Seul le code des services est mesuré : le front Blazor, les projets de tests,
-          # le code généré (OpenAPI, migrations EF Core) et Program.cs sont exclus.
+          # On ne mesure que le code des services : le front Blazor, les tests,
+          # le code généré (OpenAPI, migrations) et Program.cs ne comptent pas.
           dotnet reportgenerator \
             -reports:"TestResults/*/coverage.cobertura.xml" \
             -targetdir:"CoverageReport" \

@@ -1,8 +1,6 @@
 namespace RepairIT.Shared.Enums;
 
-/// <summary>
-/// Rôle d'un utilisateur de l'application.
-/// </summary>
+// Ce que l'utilisateur a le droit de faire dans l'appli.
 public enum Role
 {
     Gestionnaire,
