@@ -1,7 +1,5 @@
 namespace RepairIT.Shared.Dtos;
 
-/// <summary>
-/// Données envoyées pour modifier un ordinateur.
-/// Mêmes champs et mêmes règles de validation que pour la création.
-/// </summary>
+// Pour modifier un ordinateur, on a besoin des mêmes champs qu'à la création,
+// donc on réutilise simplement CreerOrdinateurDto.
 public record ModifierOrdinateurDto : CreerOrdinateurDto;

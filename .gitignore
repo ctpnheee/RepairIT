@@ -481,6 +481,11 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Couverture de code (générée par la CI / en local)
+# Rapports de couverture (créés par la CI ou en local)
 TestResults/
 CoverageReport/
+
+# Bases SQLite locales : inutile de les partager, elles se recréent toutes seules au démarrage
+*.db
+*.db-shm
+*.db-wal

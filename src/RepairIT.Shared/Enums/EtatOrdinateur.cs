@@ -1,8 +1,6 @@
 namespace RepairIT.Shared.Enums;
 
-/// <summary>
-/// État d'un ordinateur proposé à la vente.
-/// </summary>
+// Dans quel état on vend la machine.
 public enum EtatOrdinateur
 {
     Neuf,

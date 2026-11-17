@@ -1,3 +1,3 @@
 @HostAddress = http://localhost:5102
 
-### Les requêtes de test seront ajoutées avec les contrôleurs
+### On ajoutera les requêtes quand le service aura ses contrôleurs

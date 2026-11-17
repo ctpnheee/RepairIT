@@ -3,9 +3,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Dtos;
 
-/// <summary>
-/// Données envoyées pour ajouter un ordinateur au catalogue.
-/// </summary>
+// Ce qu'on reçoit pour ajouter un ordinateur. Les règles de validation sont juste au-dessus de chaque champ.
 public record CreerOrdinateurDto
 {
     [Required(ErrorMessage = "Le nom est obligatoire.")]

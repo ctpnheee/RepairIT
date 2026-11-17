@@ -2,9 +2,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Models;
 
-/// <summary>
-/// Ordinateur du catalogue RepairIT.
-/// </summary>
+// Un ordinateur du catalogue, tel qu'on le garde en base.
 public class Ordinateur
 {
     public int Id { get; set; }
@@ -19,14 +17,10 @@ public class Ordinateur
 
     public string Processeur { get; set; } = "";
 
-    /// <summary>
-    /// Mémoire vive en Go.
-    /// </summary>
+    // Quantité de RAM, en Go
     public int Ram { get; set; }
 
-    /// <summary>
-    /// Capacité de stockage en Go.
-    /// </summary>
+    // Taille du disque, en Go
     public int StockageGo { get; set; }
 
     public TypeStockage TypeStockage { get; set; }

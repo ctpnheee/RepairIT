@@ -6,9 +6,7 @@ namespace RepairIT.Shared.Tests;
 
 public class DtosTests
 {
-    /// <summary>
-    /// Valide un objet avec ses attributs ([Required], [Range]...) et renvoie les erreurs trouvées.
-    /// </summary>
+    // Petit raccourci : lance la validation ([Required], [Range]...) comme le fait l'API et renvoie les erreurs.
     private static List<ValidationResult> Valider(object dto)
     {
         var erreurs = new List<ValidationResult>();
