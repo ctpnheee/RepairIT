@@ -87,7 +87,16 @@ dotnet tool restore
 **Sur Windows** : double-cliquer sur `start-all.cmd`.
 Le script compile la solution, puis ouvre une fenêtre par projet.
 
-**Sur Mac / Linux** : lancer chaque projet dans un terminal séparé, par exemple :
+**Sur Mac / Linux** : `start-all.cmd` ne marche que sur Windows, on utilise donc `start-all.sh` :
+
+```bash
+./start-all.sh
+```
+
+Tous les projets tournent dans le même terminal, et `Ctrl+C` les arrête tous.
+Si le terminal répond `permission denied`, il faut d'abord rendre le script exécutable avec `chmod +x start-all.sh`.
+
+Pour lancer un seul projet :
 
 ```bash
 dotnet run --project src/RepairIT.CatalogService

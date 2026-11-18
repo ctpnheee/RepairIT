@@ -1,2 +1,5 @@
 # Les scripts Windows doivent garder des fins de ligne Windows
 *.cmd text eol=crlf
+
+# Le script Mac / Linux doit garder des fins de ligne Unix
+*.sh text eol=lf
