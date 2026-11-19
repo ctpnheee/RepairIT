@@ -1,3 +1,32 @@
 @HostAddress = http://localhost:5104
 
-### On ajoutera les requêtes quand le service aura ses contrôleurs
+### Lister les utilisateurs
+GET {{HostAddress}}/api/utilisateurs
+
+### Trouver un utilisateur
+GET {{HostAddress}}/api/utilisateurs/1
+
+### Utilisateur inexistant
+GET {{HostAddress}}/api/utilisateurs/999
+
+### Ajouter un gestionnaire
+POST {{HostAddress}}/api/utilisateurs
+Content-Type: application/json
+
+{
+  "nom": "Ouasti",
+  "prenom": "Yacine",
+  "email": "yacine.ouasti@repairit.fr",
+  "role": "Gestionnaire"
+}
+
+### Ajouter un administrateur
+POST {{HostAddress}}/api/utilisateurs
+Content-Type: application/json
+
+{
+  "nom": "Admin",
+  "prenom": "RepairIT",
+  "email": "admin@repairit.fr",
+  "role": "Administrateur"
+}
