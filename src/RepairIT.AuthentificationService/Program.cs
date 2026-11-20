@@ -1,14 +1,39 @@
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using RepairIT.AuthentificationService.Data;
+using RepairIT.AuthentificationService.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter()));
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+
+builder.Services.AddDbContext<UsersDbContext>(options =>
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("UsersDb")));
+
+builder.Services.AddScoped<
+    IUtilisateurService,
+    UtilisateurService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
+using (var scope = app.Services.CreateScope())
+{
+    var context =
+        scope.ServiceProvider
+            .GetRequiredService<UsersDbContext>();
+
+    context.Database.Migrate();
+    UsersInitializer.Initialiser(context);
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
