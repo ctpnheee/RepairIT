@@ -37,7 +37,8 @@ Les tests unitaires sont dans le dossier `tests/` (un projet de tests par projet
 - **Logs** avec `ILogger` (ajout, modification, suppression, id introuvable).
 - **Configuration** : les chaînes de connexion sont dans `appsettings.json`.
 - **La base se crée toute seule** : au lancement, l'API applique les migrations et ajoute quelques
-  données d'exemple si la base est vide. Les fichiers `.db` ne sont pas versionnés.
+  données d'exemple si la base est vide (10 ordinateurs dans le catalogue, 1 administrateur et
+  2 gestionnaires côté utilisateurs). Les fichiers `.db` ne sont pas versionnés.
 
 ## Les tables
 
@@ -61,16 +62,16 @@ Les tests unitaires sont dans le dossier `tests/` (un projet de tests par projet
 
 ### Utilisateur (`users.db`)
 
-| Champ | Type C# | Remarque |
-|---|---|---|
-| Id | int | Clé primaire |
-| UserKeycloak | string | `"non-assigne"` tant que Keycloak n'est pas branché |
-| Nom | string | |
-| Prenom | string | |
-| Email | string | |
-| Role | enum | Gestionnaire (par défaut) ou Administrateur |
-| EstActif | bool | `true` par défaut |
-| DateCreation | DateTime | Remplie automatiquement |
+| Champ | Type C# | Type SQLite | Remarque |
+|---|---|---|---|
+| Id | int | INTEGER | Clé primaire |
+| UserKeycloak | string | TEXT | `"non-assigne"` tant que Keycloak n'est pas branché |
+| Nom | string | TEXT | |
+| Prenom | string | TEXT | |
+| Email | string | TEXT | |
+| Role | enum | INTEGER | Gestionnaire (par défaut) ou Administrateur |
+| EstActif | bool | INTEGER | `true` par défaut |
+| DateCreation | DateTime | TEXT | Remplie automatiquement |
 
 On ne stocke aucun mot de passe : la connexion sera gérée par Keycloak.
 
@@ -149,8 +150,21 @@ Exemple de corps pour POST / PUT :
 
 | Méthode | Route | Description | Réponses |
 |---|---|---|---|
-| GET | `/api/utilisateurs` | Liste des utilisateurs | 200 |
+| GET | `/api/utilisateurs` | Liste des utilisateurs (triés par nom) | 200 |
 | GET | `/api/utilisateurs/{id}` | Un utilisateur | 200, 404 |
 | POST | `/api/utilisateurs` | Créer un utilisateur | 201, 400 |
+
+Exemple de corps pour POST (le rôle est facultatif, `Gestionnaire` par défaut) :
+
+```json
+{
+  "nom": "Petit",
+  "prenom": "Eva",
+  "email": "eva.petit@repairit.fr",
+  "role": "Gestionnaire"
+}
+```
+
+L'utilisateur créé reçoit automatiquement `"userKeycloak": "non-assigne"` et `"estActif": true`.
 
 Des exemples de requêtes sont aussi dans les fichiers `.http` de chaque projet.
