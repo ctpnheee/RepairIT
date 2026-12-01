@@ -10,9 +10,9 @@ builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
-// La chaîne de connexion SQLite se trouve dans appsettings.json
+// La chaîne de connexion PostgreSQL se trouve dans appsettings.json
 builder.Services.AddDbContext<CatalogDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("CatalogDb")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("CatalogDb")));
 
 builder.Services.AddScoped<IOrdinateurService, OrdinateurService>();
 

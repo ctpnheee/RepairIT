@@ -1,0 +1,23 @@
+# Pour l'instant Docker ne sert qu'à lancer PostgreSQL.
+# Démarrer : docker compose up -d      Arrêter : docker compose down
+services:
+  postgres:
+    image: postgres:17
+    container_name: repairit-postgres
+    environment:
+      # Identifiants de développement seulement, à ne pas réutiliser en vrai
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      # Le volume garde les données même si on supprime le conteneur
+      - postgres-data:/var/lib/postgresql/data
+    # Permet à "docker compose up --wait" d'attendre que la base accepte les connexions
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 15
+
+volumes:
+  postgres-data:

@@ -24,5 +24,6 @@ public class Utilisateur
     // Si l'admin le désactive, il ne peut plus se connecter.
     public bool EstActif { get; set; } = true;
 
-    public DateTime DateCreation { get; set; } = DateTime.Now;
+    // PostgreSQL veut les dates en UTC, sinon l'enregistrement plante
+    public DateTime DateCreation { get; set; } = DateTime.UtcNow;
 }
