@@ -5,6 +5,9 @@
 # On se place dans le dossier du script, comme ça il marche de partout
 cd "$(dirname "$0")"
 
+# On démarre PostgreSQL et on attend qu'il soit prêt, sinon les API plantent au démarrage
+docker compose up -d --wait || exit 1
+
 # On compile une seule fois avant, sinon les projets se bloquent sur Shared
 dotnet build RepairIT.sln || exit 1
 
@@ -17,5 +20,5 @@ dotnet run --no-build --project src/RepairIT.SalesService &
 dotnet run --no-build --project src/RepairIT.AuthentificationService &
 dotnet run --no-build --project src/RepairIT.Client &
 
-echo "Tout est lancé. Le site est sur http://localhost:5000 (Ctrl+C pour tout arrêter)"
+echo "Tout est lancé. Le site est sur http://localhost:5000 (Ctrl+C pour tout arrêter, PostgreSQL reste allumé)"
 wait

@@ -14,7 +14,7 @@ builder.Services.AddOpenApi();
 
 
 builder.Services.AddDbContext<UsersDbContext>(options =>
-    options.UseSqlite(
+    options.UseNpgsql(
         builder.Configuration.GetConnectionString("UsersDb")));
 
 builder.Services.AddScoped<
