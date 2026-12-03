@@ -18,6 +18,7 @@ dotnet run --no-build --project src/RepairIT.CatalogService &
 dotnet run --no-build --project src/RepairIT.RepairService &
 dotnet run --no-build --project src/RepairIT.SalesService &
 dotnet run --no-build --project src/RepairIT.AuthentificationService &
+dotnet run --no-build --project src/RepairIT.CustomerService &
 dotnet run --no-build --project src/RepairIT.Client &
 
 echo "Tout est lancé. Le site est sur http://localhost:5000 (Ctrl+C pour tout arrêter, PostgreSQL reste allumé)"
