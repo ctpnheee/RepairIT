@@ -25,6 +25,7 @@ start "Catalog - 5101" dotnet run --no-build --project src\RepairIT.CatalogServi
 start "Repair - 5102" dotnet run --no-build --project src\RepairIT.RepairService
 start "Sales - 5103" dotnet run --no-build --project src\RepairIT.SalesService
 start "Authentification - 5104" dotnet run --no-build --project src\RepairIT.AuthentificationService
+start "Customer - 5105" dotnet run --no-build --project src\RepairIT.CustomerService
 start "Client - 5000" dotnet run --no-build --project src\RepairIT.Client
 
 echo Tout est lance. Le site est sur http://localhost:5000
