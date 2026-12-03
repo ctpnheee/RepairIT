@@ -107,6 +107,17 @@ Ensuite :
 - le site : http://localhost:5000
 - l'API du catalogue : http://localhost:5101/api/ordinateurs
 
+## Tester les API avec Swagger
+
+Chaque API a une page Swagger qui liste toutes ses routes. On peut les tester directement
+depuis le navigateur (bouton *Try it out*, puis *Execute*).
+
+| API | Swagger |
+|---|---|
+| Catalogue | http://localhost:5101/swagger |
+| Réparations | http://localhost:5102/swagger |
+| Utilisateurs | http://localhost:5104/swagger |
+
 ## Lancer les tests
 
 ```bash
@@ -167,4 +178,5 @@ Exemple de corps pour POST (le rôle est facultatif, `Gestionnaire` par défaut)
 
 L'utilisateur créé reçoit automatiquement `"userKeycloak": "non-assigne"` et `"estActif": true`.
 
+Toutes ces routes peuvent être testées depuis Swagger (voir plus haut).
 Des exemples de requêtes sont aussi dans les fichiers `.http` de chaque projet.
