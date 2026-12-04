@@ -3,7 +3,7 @@ using RepairIT.Shared.Models;
 
 namespace RepairIT.CatalogService.Data;
 
-// Le lien entre nos classes C# et la base SQLite du catalogue.
+// Le lien entre nos classes C# et la base PostgreSQL du catalogue.
 public class CatalogDbContext : DbContext
 {
     public CatalogDbContext(DbContextOptions<CatalogDbContext> options)

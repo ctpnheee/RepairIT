@@ -31,5 +31,6 @@ public class Ordinateur
 
     public EtatOrdinateur Etat { get; set; }
 
-    public DateTime DateAjout { get; set; } = DateTime.Now;
+    // PostgreSQL veut les dates en UTC, sinon l'enregistrement plante
+    public DateTime DateAjout { get; set; } = DateTime.UtcNow;
 }

@@ -484,8 +484,3 @@ $RECYCLE.BIN/
 # Rapports de couverture (créés par la CI ou en local)
 TestResults/
 CoverageReport/
-
-# Bases SQLite locales : inutile de les partager, elles se recréent toutes seules au démarrage
-*.db
-*.db-shm
-*.db-wal

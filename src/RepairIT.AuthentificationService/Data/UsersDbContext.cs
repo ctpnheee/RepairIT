@@ -3,7 +3,7 @@ using RepairIT.Shared.Models;
 
 namespace RepairIT.AuthentificationService.Data;
 
-// Le lien entre les utilisateurs C# et la base SQLite users.db.
+// Le lien entre les utilisateurs C# et la base PostgreSQL des utilisateurs.
 public class UsersDbContext : DbContext
 {
     public UsersDbContext(DbContextOptions<UsersDbContext> options)
