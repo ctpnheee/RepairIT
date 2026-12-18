@@ -1,3 +1,21 @@
 @HostAddress = http://localhost:5103
 
-### On ajoutera les requêtes quand le service aura ses contrôleurs
+GET {{HostAddress}}/api/ventes
+Accept: application/json
+
+###
+
+GET {{HostAddress}}/api/ventes/1
+Accept: application/json
+
+###
+
+POST {{HostAddress}}/api/ventes
+Content-Type: application/json
+
+{
+  "montant": 799.99,
+  "clientId": 1,
+  "utilisateurId": 1,
+  "ordinateurId": 1
+}
