@@ -18,7 +18,7 @@ Projet réalisé dans le cadre du cours .NET / C# (EFREI, ING2).
 | `RepairIT.Client` | Interface web (Blazor WebAssembly) | 5000 |
 | `RepairIT.CatalogService` | API du catalogue d'ordinateurs | 5101 |
 | `RepairIT.RepairService` | API des réparations | 5102 |
-| `RepairIT.SalesService` | API des ventes (prochaine version) | 5103 |
+| `RepairIT.SalesService` | API des ventes et du tableau de bord (V3) | 5103 |
 | `RepairIT.AuthentificationService` | API des utilisateurs | 5104 |
 | `RepairIT.CustomerService` | API des clients | 5105 |
 | `RepairIT.Shared` | Modèles, enums et DTOs utilisés par tous les projets | – |
@@ -37,6 +37,7 @@ Les tests unitaires sont dans le dossier `tests/` (un projet de tests par projet
   | AuthentificationService | `repairit_users` |
   | CustomerService | `repairit_customers` |
   | RepairService | `repairit_repairs` |
+  | SalesService | `repairit_sales` |
 
 - **Controller → Service → DbContext** : le contrôleur reçoit la requête, le service fait le travail,
   et le `DbContext` (EF Core) parle à la base. Le contrôleur ne touche jamais directement à la base.
@@ -46,10 +47,15 @@ Les tests unitaires sont dans le dossier `tests/` (un projet de tests par projet
   Les règles de validation (champs obligatoires, téléphone, email, montant > 0…) sont mises sur les DTOs.
 - **Logs** avec `ILogger` (ajout, modification, suppression, changement de statut, id introuvable).
 - **Configuration** : les chaînes de connexion sont dans le `appsettings.json` de chaque service.
-- **Dates en UTC** : PostgreSQL enregistre les dates avec le fuseau horaire, on utilise donc `DateTime.UtcNow`.
+- **Dates en UTC** : les dates sont stockées dans des colonnes PostgreSQL `timestamp with time zone`.
+  Pour les ventes, un `TimeProvider` fournit l'heure UTC utilisée à la création et pour le mois courant.
 - **La base se crée toute seule** : au lancement, chaque API crée sa base, applique les migrations et
   ajoute quelques données d'exemple si la table est vide :
-  10 ordinateurs, 1 administrateur et 2 gestionnaires, 3 clients et 3 réparations.
+  10 ordinateurs, 1 administrateur et 2 gestionnaires, 3 clients, 3 réparations et 10 ventes.
+- **Tableau de bord des ventes avec LINQ et async/await** : `GroupBy` regroupe les ventes
+  par année/mois ou par ordinateur, `Count` compte les ventes et `Sum` additionne leurs montants.
+  `OrderByDescending` et `Take` servent au classement des produits les plus vendus.
+  Les requêtes EF Core sont exécutées avec `ToListAsync` et les ajouts avec `SaveChangesAsync`.
 - **Swagger** sur chaque API pour voir et tester les routes.
 
 ## Les tables
@@ -122,6 +128,23 @@ numéros (pas de clé étrangère entre les bases).
 
 **Statuts** : `EnAttente`, `Diagnostic`, `EnCours`, `Termine`, `Livre`, `Annule`.
 
+### Vente (`repairit_sales`)
+
+Le modèle C# `Vente` est enregistré dans la table PostgreSQL `Ventes`.
+
+| Champ | Type C# | Type PostgreSQL | Remarque |
+|---|---|---|---|
+| Id | int | integer | Clé primaire, générée automatiquement |
+| DateVente | DateTime | timestamp with time zone | Date de la vente, définie automatiquement en UTC |
+| Montant | decimal | numeric | Montant enregistré pour la vente, strictement supérieur à 0 |
+| ClientId | int | integer | Id du client (CustomerService), strictement positif |
+| UtilisateurId | int | integer | Id du gestionnaire (AuthentificationService), strictement positif |
+| OrdinateurId | int | integer | Id de l'ordinateur (CatalogService), strictement positif |
+
+Les règles de montant et d'identifiants positifs sont validées par le DTO de création.
+Les trois identifiants sont des références logiques vers les autres services :
+il n'y a pas de clé étrangère entre leurs bases.
+
 ## Lancer le projet
 
 Il faut :
@@ -153,6 +176,21 @@ docker compose up -d
 dotnet run --project src/RepairIT.CatalogService
 ```
 
+Si les projets sont déjà lancés avec `start-all.cmd` ou `start-all.sh`,
+ouvrir directement http://localhost:5103/swagger.
+
+Pour lancer uniquement l'API des ventes et tester la V3, depuis la racine du dépôt :
+
+```bash
+docker compose up -d --wait
+dotnet run --project src/RepairIT.SalesService --launch-profile http
+```
+
+Ouvrir ensuite http://localhost:5103/swagger.
+PostgreSQL suffit pour tester cette API : en V3, elle n'appelle pas encore les autres services.
+Les migrations sont appliquées automatiquement au démarrage et 10 ventes de démonstration
+sont ajoutées si la table est vide. Leur date dépend de la première initialisation.
+
 Pour arrêter PostgreSQL : `docker compose down` (les données sont gardées dans un volume Docker).
 
 Ensuite :
@@ -168,6 +206,7 @@ depuis le navigateur (bouton *Try it out*, puis *Execute*).
 |---|---|
 | Catalogue | http://localhost:5101/swagger |
 | Réparations | http://localhost:5102/swagger |
+| Ventes | http://localhost:5103/swagger |
 | Utilisateurs | http://localhost:5104/swagger |
 | Clients | http://localhost:5105/swagger |
 
@@ -294,3 +333,154 @@ est remplie. Une réparation déjà clôturée renvoie 400.
 ```json
 { "montant": 89.90 }
 ```
+
+
+### Ventes et tableau de bord – `http://localhost:5103`
+
+| Méthode | Route | Description | Réponses |
+|---|---|---|---|
+| GET | `/api/ventes` | Historique des ventes, de la plus récente à la plus ancienne | 200 |
+| GET | `/api/ventes/{id}` | Détail d'une vente | 200, 404 |
+| POST | `/api/ventes` | Enregistrer une vente | 201, 400 |
+| GET | `/api/ventes/chiffre-affaires` | Chiffre d'affaires total et détail par mois | 200 |
+| GET | `/api/ventes/chiffre-affaires/export` | Télécharger `chiffre-affaires.csv` | 200 |
+| GET | `/api/ventes/top-produits?nombre=5` | Classement des ordinateurs les plus vendus | 200, 400 |
+| GET | `/api/ventes/top-produits/export?nombre=5` | Télécharger `top-produits.csv` | 200, 400 |
+| GET | `/api/ventes/statistiques` | Indicateurs globaux et du mois courant | 200 |
+
+Le paramètre `nombre` vaut 5 par défaut et doit être un entier strictement positif,
+pour le classement JSON comme pour son export CSV.
+Le classement utilise le nombre de ventes décroissant, puis le total décroissant en cas
+d'égalité, puis l'identifiant de l'ordinateur croissant.
+
+#### Enregistrer une vente
+
+Corps de la requête `POST /api/ventes` :
+
+```json
+{
+  "montant": 500.00,
+  "clientId": 1,
+  "utilisateurId": 1,
+  "ordinateurId": 1
+}
+```
+
+Le montant doit être strictement supérieur à 0 et les trois identifiants doivent être
+strictement positifs. L'identifiant de la vente et sa date UTC sont générés automatiquement.
+
+Exemple de réponse `201 Created` (identifiant et date illustratifs) :
+
+```json
+{
+  "id": 3,
+  "dateVente": "2026-12-18T10:00:00Z",
+  "montant": 500.00,
+  "clientId": 1,
+  "utilisateurId": 1,
+  "ordinateurId": 1
+}
+```
+
+L'en-tête `Location` donne l'adresse permettant de retrouver la vente.
+En V3, le service valide les valeurs reçues, mais ne vérifie pas encore l'existence
+du client, du gestionnaire ou de l'ordinateur auprès des autres API.
+L'enregistrement d'une vente ne modifie pas encore le stock du catalogue ;
+cette communication entre services est prévue en V4.
+
+#### Chiffre d'affaires
+
+`GET /api/ventes/chiffre-affaires` renvoie un `ChiffreAffairesDto` :
+`total` contient le chiffre d'affaires global et `parMois` contient les
+`ChiffreAffairesMoisDto` (année, mois, nombre de ventes et total du mois).
+
+Les trois exemples de tableau de bord ci-dessous utilisent un jeu fictif de trois ventes
+de 500 € : une en novembre 2026 et deux en décembre 2026. Deux concernent l'ordinateur 1,
+une concerne l'ordinateur 2. Les résultats réels dépendent des ventes enregistrées.
+
+```json
+{
+  "total": 1500.00,
+  "parMois": [
+    {
+      "annee": 2026,
+      "mois": 11,
+      "nombreVentes": 1,
+      "total": 500.00
+    },
+    {
+      "annee": 2026,
+      "mois": 12,
+      "nombreVentes": 2,
+      "total": 1000.00
+    }
+  ]
+}
+```
+
+Les mois sont triés chronologiquement et seuls les mois contenant des ventes apparaissent.
+Les calculs utilisent les montants enregistrés dans les ventes.
+
+#### Top des produits
+
+Exemple de réponse à `GET /api/ventes/top-produits?nombre=5` pour ce même jeu de données :
+
+```json
+[
+  {
+    "ordinateurId": 1,
+    "nombreVentes": 2,
+    "total": 1000.00
+  },
+  {
+    "ordinateurId": 2,
+    "nombreVentes": 1,
+    "total": 500.00
+  }
+]
+```
+
+Il y a ici deux ordinateurs distincts : demander un maximum de cinq produits renvoie donc
+deux éléments. Le résultat contient leurs identifiants, leur nombre de ventes et leur total.
+
+#### Statistiques
+
+Exemple de réponse à `GET /api/ventes/statistiques` pour ce même jeu de données,
+si le mois courant en UTC est décembre 2026 :
+
+```json
+{
+  "nombreVentes": 3,
+  "chiffreAffairesTotal": 1500.00,
+  "panierMoyen": 500.00,
+  "ventesDuMois": 2,
+  "chiffreAffairesDuMois": 1000.00
+}
+```
+
+Le panier moyen correspond au chiffre d'affaires total divisé par le nombre de ventes,
+sans arrondi imposé dans le service.
+Si la table est vide, les statistiques valent zéro, `parMois` et le classement sont vides.
+
+#### Exports CSV
+
+- `GET /api/ventes/chiffre-affaires/export` télécharge `chiffre-affaires.csv`,
+  avec les colonnes `Annee;Mois;NombreVentes;Total` et une dernière ligne `TOTAL`.
+- `GET /api/ventes/top-produits/export?nombre=5` télécharge `top-produits.csv`,
+  avec les colonnes `OrdinateurId;NombreVentes;Total`.
+- Les fichiers utilisent le séparateur `;`, un encodage UTF-8 avec BOM et
+  la virgule comme séparateur décimal, pour faciliter leur ouverture dans Excel.
+
+#### Vérifier la V3 dans Swagger
+
+1. Ouvrir http://localhost:5103/swagger et exécuter `GET /api/ventes`.
+2. Exécuter `GET /api/ventes/statistiques` et relever le nombre de ventes et le CA total.
+3. Exécuter `POST /api/ventes` avec le JSON de création ci-dessus : la réponse doit être `201`.
+4. Relancer les statistiques : le nombre de ventes doit augmenter de 1 et le CA total de 500 €.
+5. Tester le CA mensuel et le top des produits, puis télécharger les deux CSV et les ouvrir dans Excel.
+6. Essayer un montant égal à 0 ou `GET /api/ventes/top-produits?nombre=0` : la réponse doit être `400`.
+
+Si la base contient uniquement les 10 ventes de démonstration, avant tout ajout :
+le CA total est de 9344,86 € et le panier moyen de 934,486 €.
+La répartition mensuelle dépend des dates auxquelles les données ont été initialisées.
+
