@@ -9,4 +9,10 @@ public interface IVenteService
     Task<VenteDto?> TrouverParIdAsync(int id);
 
     Task<VenteDto> AjouterAsync(CreerVenteDto dto);
+
+    Task<ChiffreAffairesDto> CalculerChiffreAffairesAsync();
+
+    Task<List<TopProduitDto>> ObtenirTopProduitsAsync(int nombre = 5);
+
+    Task<StatistiquesVentesDto> ObtenirStatistiquesAsync();
 }

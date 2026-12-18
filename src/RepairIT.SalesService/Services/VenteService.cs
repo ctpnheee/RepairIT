@@ -10,13 +10,16 @@ public class VenteService : IVenteService
 {
     private readonly SalesDbContext _context;
     private readonly ILogger<VenteService> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public VenteService(
         SalesDbContext context,
-        ILogger<VenteService> logger)
+        ILogger<VenteService> logger,
+        TimeProvider? timeProvider = null)
     {
         _context = context;
         _logger = logger;
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     // Historique : la vente la plus récente en premier
@@ -47,7 +50,7 @@ public class VenteService : IVenteService
         // Pour l'instant on ne touche pas au stock du catalogue (les services seront reliés en V4)
         var vente = new Vente
         {
-            DateVente = DateTime.UtcNow,
+            DateVente = _timeProvider.GetUtcNow().UtcDateTime,
             Montant = dto.Montant,
             ClientId = dto.ClientId,
             UtilisateurId = dto.UtilisateurId,
@@ -64,6 +67,91 @@ public class VenteService : IVenteService
 
         return VersDto(vente);
     }
+
+    public async Task<ChiffreAffairesDto> CalculerChiffreAffairesAsync()
+{
+    var mois = await _context.Ventes
+        .AsNoTracking()
+        .GroupBy(v => new
+        {
+            Annee = v.DateVente.Year,
+            Mois = v.DateVente.Month
+        })
+        .Select(g => new
+        {
+            g.Key.Annee,
+            g.Key.Mois,
+            NombreVentes = g.Count(),
+            Total = g.Sum(v => v.Montant)
+        })
+        .OrderBy(m => m.Annee)
+        .ThenBy(m => m.Mois)
+        .ToListAsync();
+
+    var parMois = mois.Select(m => new ChiffreAffairesMoisDto(
+        m.Annee,
+        m.Mois,
+        m.NombreVentes,
+        m.Total)).ToList();
+
+    return new ChiffreAffairesDto(
+        parMois.Sum(m => m.Total),
+        parMois);
+}
+
+public async Task<List<TopProduitDto>> ObtenirTopProduitsAsync(
+    int nombre = 5)
+{
+    if (nombre < 1)
+        throw new ArgumentOutOfRangeException(
+            nameof(nombre),
+            nombre,
+            "Le nombre de produits doit être strictement supérieur à 0.");
+
+    var produits = await _context.Ventes
+        .AsNoTracking()
+        .GroupBy(v => v.OrdinateurId)
+        .Select(g => new
+        {
+            OrdinateurId = g.Key,
+            NombreVentes = g.Count(),
+            Total = g.Sum(v => v.Montant)
+        })
+        .OrderByDescending(p => p.NombreVentes)
+        .ThenByDescending(p => p.Total)
+        .ThenBy(p => p.OrdinateurId)
+        .Take(nombre)
+        .ToListAsync();
+
+    return produits.Select(p => new TopProduitDto(
+        p.OrdinateurId,
+        p.NombreVentes,
+        p.Total)).ToList();
+}
+
+public async Task<StatistiquesVentesDto> ObtenirStatistiquesAsync()
+{
+    var maintenant = _timeProvider.GetUtcNow().UtcDateTime;
+
+    var chiffreAffaires = await CalculerChiffreAffairesAsync();
+
+    var nombreVentes = chiffreAffaires.ParMois
+        .Sum(m => m.NombreVentes);
+
+    var moisCourant = chiffreAffaires.ParMois
+        .FirstOrDefault(m =>
+            m.Annee == maintenant.Year &&
+            m.Mois == maintenant.Month);
+
+    return new StatistiquesVentesDto(
+        nombreVentes,
+        chiffreAffaires.Total,
+        nombreVentes == 0
+            ? 0m
+            : chiffreAffaires.Total / nombreVentes,
+        moisCourant?.NombreVentes ?? 0,
+        moisCourant?.Total ?? 0m);
+}
 
     private static void Valider(object dto) =>
         Validator.ValidateObject(

@@ -13,6 +13,7 @@ builder.Services.AddDbContext<SalesDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("SalesDb")));
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IVenteService, VenteService>();
 
 var app = builder.Build();
